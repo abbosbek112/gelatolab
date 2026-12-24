@@ -1,0 +1,7 @@
+﻿GELATO LAB
+
+1) GelatoLab.html faylini ikki marta bosib oching (Chrome yoki Edge). Internet kerak
+   (Three.js, GSAP va shriftlar CDN'dan yuklanadi). Server va Python shart emas.
+   Avval zip'ni to'liq chiqarib oling.
+
+2) manba/ papkasida kodlar, dataset va testlar bor. Qayta o'qitish: manba/README.md

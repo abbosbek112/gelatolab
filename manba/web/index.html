@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gelato Lab: muzqaymoq savdosi bashorati</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&family=DM+Mono:wght@400;500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+  {"imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }}
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script type="module" src="js/main.js"></script>
+</head>
+<body data-mode="simple">
+  <header class="bar">
+    <a class="brand" href="#s1">Gelato Lab</a>
+    <nav class="nav" aria-label="Sahnalar">
+      <a href="#s1"><i>01</i> Chiziq</a>
+      <a href="#s2"><i>02</i> Data Doctor</a>
+      <a href="#s3"><i>03</i> 3D sirt</a>
+      <a href="#s4"><i>04</i> Regressiya</a>
+      <a href="#s5"><i>05</i> Tasniflash</a>
+      <a href="#s6"><i>06</i> Simulyator</a>
+    </nav>
+    <div class="tools">
+      <div class="seg" role="group" aria-label="Til darajasi">
+        <button data-lang="simple" aria-pressed="true">Sodda til</button>
+        <button data-lang="ml" aria-pressed="false">ML muhandis</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="status" id="status" role="status">Real natijalar yuklanmoqda…</div>
+
+  <main id="app" hidden>
+    <!-- 01 ------------------------------------------------------------ -->
+    <section class="scene hero" id="s1" data-scene>
+      <div class="hero-track" id="hero-track">
+        <div class="hero-pin">
+          <canvas id="hero-canvas" aria-label="Ma'lumot nuqtalaridan yig'ilgan muzqaymoq, scroll bilan grafikka aylanadi"></canvas>
+          <div class="hero-copy" id="hero-copy">
+            <h1>Muzqaymoq issiqda ham, sovuqda ham sotiladi</h1>
+            <p id="hero-lead"></p>
+            <p class="hint">Pastga suring: muzqaymoq grafikka aylanadi.</p>
+          </div>
+          <div class="hero-after" id="hero-after">
+            <p id="hero-after-text"></p>
+            <span class="axis-x">Harorat, °C</span>
+            <span class="axis-y">Savdo</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene" id="lab" data-scene>
+      <header class="head">
+        <b class="num">01</b>
+        <h2>Chiziqni o‘zingiz torting</h2>
+        <p><span class="s">Ikki dastakni suring. Chiziq haqiqiy nuqtalarga qanchalik yaqin bo‘lsa, xato shuncha kichik.</span><span class="m">ŷ = w·x + b. Slope va intercept qo‘lda; MAE, MSE, RMSE har harakatda barcha train nuqtalari ustida qayta hisoblanadi.</span></p>
+      </header>
+      <div class="split">
+        <figure class="plot">
+          <div class="plot-bar">
+            <div class="seg" id="lab-data"><button data-v="clean" aria-pressed="true">Toza train</button><button data-v="raw" aria-pressed="false">Xom train</button></div>
+            <div class="seg" id="lab-kind"><button data-v="linear" aria-pressed="true">To‘g‘ri chiziqli</button><button data-v="poly" aria-pressed="false">Polinomial regressiya egri chizig‘i</button></div>
+            <label class="check"><input type="checkbox" id="lab-resid" checked> Residual chiziqlar</label>
+            <label class="check"><input type="checkbox" id="lab-squares"> Xato kvadratlari</label>
+          </div>
+          <canvas id="lab-canvas" class="tall"></canvas>
+          <figcaption id="lab-caption"></figcaption>
+        </figure>
+        <aside class="panel">
+          <p class="equation" id="lab-eq"></p>
+          <label class="slider" id="lab-a-wrap" hidden><span>Egri chiziq <em>a</em> (x²)</span><output id="lab-a-out"></output><input type="range" id="lab-a" min="-2" max="5" step="0.01" value="1.5"></label>
+          <label class="slider"><span>Slope <em>w</em></span><output id="lab-w-out"></output><input type="range" id="lab-w" min="-80" max="30" step="0.01"></label>
+          <label class="slider"><span>Intercept <em>b</em></span><output id="lab-b-out"></output><input type="range" id="lab-b" min="400" max="1600" step="0.1"></label>
+          <button class="btn primary" id="lab-opt">Optimal Linear Regression ni topish</button>
+          <div class="meters" id="lab-meters"></div>
+        </aside>
+      </div>
+      <div class="cols">
+        <div><h3>Nega MSE va RMSE keskinroq?</h3><p id="lab-why"></p><div id="lab-share"></div></div>
+        <div><h3>Xom va toza datada w va b</h3><div id="lab-compare"></div></div>
+      </div>
+    </section>
+
+    <!-- 02 ------------------------------------------------------------ -->
+    <section class="scene dark" id="s2" data-scene>
+      <header class="head">
+        <b class="num">02</b>
+        <h2>Data Doctor</h2>
+        <p><span class="s">To‘rtta davolashni birma-bir yoqing va chiziq qanday o‘zgarishini kuzating.</span><span class="m">4 ta fix, 16 holat; har biri Python’da alohida o‘qitilgan. Test to‘plami barcha holatlarda bir xil.</span></p>
+      </header>
+      <div class="surgery" id="doc-buttons"></div>
+      <div class="split">
+        <figure class="plot">
+          <canvas id="doc-canvas" class="tall"></canvas>
+          <figcaption id="doc-legend"></figcaption>
+        </figure>
+        <aside class="panel" id="doc-panel"></aside>
+      </div>
+      <div class="cols">
+        <div><h3>4 feature’li chiziqli model</h3><div id="doc-multi"></div></div>
+        <div><h3>Outlierni qanday kesish kerak?</h3><div id="doc-strategies"></div></div>
+      </div>
+    </section>
+
+    <!-- 03 ------------------------------------------------------------ -->
+    <section class="scene tint" id="s3" data-scene>
+      <header class="head">
+        <b class="num">03</b>
+        <h2>Harorat, yomg‘ir va savdo sirti</h2>
+        <p><span class="s">Sichqoncha bilan aylantiring. Tekis sirt egri nuqtalarga mos kelmaydi, egilgan sirt esa mos keladi.</span><span class="m">PolynomialFeatures + LinearRegression. Humidity va Is_Weekend tanlangan qiymatda ushlab turiladi.</span></p>
+      </header>
+      <div class="split wide">
+        <div class="stage3d">
+          <canvas id="surf-canvas" aria-label="3D regressiya sirti"></canvas>
+          <div class="seg floating" id="surf-models"></div>
+          <p class="stage-note">Tortib aylantiring. Bosgandan keyin g‘ildirak yaqinlashtiradi.</p>
+        </div>
+        <aside class="panel">
+          <div id="surf-info"></div>
+          <label class="slider"><span>Namlik, %</span><output id="surf-h-out"></output><input type="range" id="surf-h" min="20" max="100" step="1"></label>
+          <label class="check"><input type="checkbox" id="surf-weekend"> Dam olish kuni</label>
+          <label class="check"><input type="checkbox" id="surf-dots" checked> Test nuqtalari</label>
+        </aside>
+      </div>
+      <div class="cols">
+        <div><h3>GridSearchCV: qaysi daraja?</h3><canvas id="grid-canvas" class="short"></canvas></div>
+        <div><h3>Qaror</h3><div id="grid-verdict"></div></div>
+      </div>
+    </section>
+
+    <!-- 04 ------------------------------------------------------------ -->
+    <section class="scene" id="s4" data-scene>
+      <header class="head">
+        <b class="num">04</b>
+        <h2>Regressiya arenasi</h2>
+        <p><span class="s">Bir xil ma’lumot, besh xil model. Qatorni bosing va xatolarini ko‘ring.</span><span class="m">5-Fold CV (fold ichida outlier fence va imputer qayta fit qilinadi) hamda alohida hold-out test.</span></p>
+      </header>
+      <div class="table-wrap"><table class="data" id="arena-table"></table></div>
+      <div class="cols">
+        <div>
+          <div class="plot-bar"><h3>Solishtirish</h3><div class="seg" id="arena-metric"><button data-v="mae" aria-pressed="false">MAE</button><button data-v="mse" aria-pressed="false">MSE</button><button data-v="rmse" aria-pressed="true">RMSE</button></div></div>
+          <div id="arena-bars"></div>
+        </div>
+        <div><h3>Harorat bo‘yicha o‘rtacha residual</h3><canvas id="arena-bias" class="mid"></canvas><p class="note" id="arena-bias-note"></p></div>
+      </div>
+      <div class="cols">
+        <div><h3>Residual va bashorat</h3><canvas id="arena-resid" class="mid"></canvas></div>
+        <div><h3>Residual taqsimoti</h3><canvas id="arena-hist" class="mid"></canvas></div>
+      </div>
+      <div class="cols">
+        <div><h3>Feature engineering: yana bitta had qo‘shsak</h3><div id="arena-ablation"></div></div>
+        <div><h3>Tozalanmagan testda nima bo‘ladi?</h3><p id="arena-dirty"></p></div>
+      </div>
+      <section class="lens-card" id="lens-card">
+        <div class="lens-head">
+          <div>
+            <h3>“Besh Aks” — 5-Fold Optik Linza</h3>
+            <p class="note">Bitta modelning 5 xil bo‘linishdagi 5 ta bashorat izi (H=65%, ish kuni)</p>
+          </div>
+          <div class="lens-controls">
+            <select id="lens-model" class="lens-select" aria-label="Modelni tanlang"></select>
+            <div class="seg" id="lens-mode">
+              <button data-v="raw" aria-pressed="false">Meteoritli</button>
+              <button data-v="clean" aria-pressed="true">Toza</button>
+            </div>
+          </div>
+        </div>
+        <canvas id="lens-canvas" class="mid"></canvas>
+        <label class="slider lens-slider">
+          <span>Harorat (−5°C … +41°C) — kursorni yurgizing yoki suring</span>
+          <output id="lens-t-out">26°C</output>
+          <input type="range" id="lens-temp" min="-5" max="41" step="1" value="26">
+        </label>
+        <p class="lens-readout" id="lens-readout"></p>
+      </section>
+    </section>
+
+    <!-- 05 ------------------------------------------------------------ -->
+    <section class="scene dark" id="s5" data-scene>
+      <header class="head">
+        <b class="num">05</b>
+        <h2>Savdo darajasi bashorati</h2>
+        <p id="clf-lead"></p>
+      </header>
+      <div class="contenders" id="clf-contenders"></div>
+      <div class="cols">
+        <div><h3>Test natijalari</h3><div id="clf-bars"></div></div>
+        <div>
+          <div class="plot-bar"><h3>Confusion matrix</h3><label class="check"><input type="checkbox" id="clf-norm"> Foizda</label></div>
+          <div id="clf-matrix"></div>
+          <p class="note" id="clf-cell"></p>
+        </div>
+      </div>
+      <div class="cols">
+        <div><h3 id="clf-curve-title">GridSearchCV egri chizig‘i</h3><canvas id="clf-curve" class="mid"></canvas></div>
+        <div><h3>Eng yaxshi kombinatsiyalar</h3><div class="table-wrap" id="clf-board"></div></div>
+      </div>
+      <div class="cols">
+        <div><h3>Har bir klass bo‘yicha</h3><div class="table-wrap" id="clf-classes"></div></div>
+        <div><h3>Tanlangan model haqida</h3><div id="clf-extra"></div></div>
+      </div>
+    </section>
+
+    <!-- 06 ------------------------------------------------------------ -->
+    <section class="scene accent" id="s6" data-scene>
+      <header class="head">
+        <b class="num">06</b>
+        <h2>Bugun qancha sotamiz?</h2>
+        <p><span class="s">Ob-havoni kiriting va ikki xil javob oling: aniq summa hamda savdo darajasi.</span><span class="m">Eksport qilingan koeffitsient va daraxtlar brauzerda hisoblanadi; sklearn bilan tengligi ml/parity.mjs da tekshirilgan.</span></p>
+      </header>
+      <div class="sim">
+        <form class="sim-inputs" id="sim-form" onsubmit="return false">
+          <label class="slider"><span>Harorat, °C</span><output id="sim-t-out"></output><input type="range" id="sim-t" min="-5" max="41" step="0.5" value="28"></label>
+          <label class="slider"><span>Namlik, %</span><output id="sim-h-out"></output><input type="range" id="sim-h" min="20" max="100" step="1" value="65"></label>
+          <label class="slider"><span>Yomg‘ir, mm</span><output id="sim-r-out"></output><input type="range" id="sim-r" min="0" max="49.9" step="0.1" value="0"></label>
+          <div class="seg" id="sim-rain"></div>
+          <label class="check"><input type="checkbox" id="sim-w"> Dam olish kuni</label>
+        </form>
+        <div class="sim-out">
+          <p class="sim-label">Bashorat qilingan savdo</p>
+          <p class="sim-value" id="sim-value">…</p>
+          <p class="note" id="sim-range"></p>
+          <div id="sim-regs"></div>
+        </div>
+        <div class="sim-out" id="sim-classes"></div>
+      </div>
+      <footer class="foot">
+        <p id="foot"></p>
+        <figure class="foot-meme">
+          <img src="img/thank-you-meme.jpg" alt="E'tiboringiz uchun rahmat! — Gelato Lab memi" loading="lazy">
+          <figcaption>Taqdimot tugadi, hamma narsa hisoblangan — e’tiboringiz uchun katta rahmat! 🍦</figcaption>
+        </figure>
+      </footer>
+    </section>
+  </main>
+</body>
+</html>
